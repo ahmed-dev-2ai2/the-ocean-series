@@ -26,3 +26,11 @@ Route::prefix('ahmed')->name('ahmed.')->group(function () {
     Route::get('/projects',[AhmedPortfolioController::class, 'projects'])->name('projects');
     Route::get('/contact', [AhmedPortfolioController::class, 'contact'])->name('contact');
 });
+use App\Http\Controllers\Auth\LoginController;
+
+// 🔐 Routes تسجيل الدخول
+Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [LoginController::class, 'login']);
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+Route::get('/register', [LoginController::class, 'showRegisterForm'])->name('register');
+Route::post('/register', [LoginController::class, 'register']);
