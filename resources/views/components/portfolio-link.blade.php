@@ -1,5 +1,5 @@
 {{-- resources/views/components/portfolio-link.blade.php --}}
-{{-- زر عائم احترافي لفريق التطوير --}}
+{{-- زر عائم احترافي للمطور (حساب واحد فقط: أحمد عبد النبي) --}}
 {{-- الإصدار النهائي: نقر على الاسم/الصورة + قائمة تبقى مفتوحة --}}
 
 <div 
@@ -7,22 +7,22 @@
     class="fixed bottom-6 left-6 z-[60] transition-all duration-500 ease-in-out"
     style="direction: rtl; transform: translateY(0); opacity: 1;"
 >
-    {{-- ✅ لوحة الفريق (تظهر عند hover أو click) --}}
-    <div id="team-panel" class="team-panel absolute bottom-full left-0 mb-3 w-80 md:w-[26rem] bg-[#101820] rounded-2xl shadow-2xl border-2 border-[#f6c951]/40 overflow-hidden" style="direction: rtl;">
+    {{-- ✅ لوحة المطور (تظهر عند hover أو click) --}}
+    <div id="team-panel" class="team-panel absolute bottom-full left-0 mb-3 w-80 md:w-[24rem] bg-[#101820] rounded-2xl shadow-2xl border-2 border-[#f6c951]/40 overflow-hidden" style="direction: rtl;">
         
         {{-- رأس اللوحة --}}
         <div class="bg-gradient-to-l from-[#f6c951] via-[#fbbf24] to-[#f59e0b] px-4 py-3">
             <h3 class="text-[#062f47] font-extrabold text-base flex items-center gap-2">
                 <span>👨‍💻</span>
-                <span>فريق التطوير</span>
+                <span>تطوير المنصة</span>
             </h3>
-            <p class="text-[#062f47]/70 text-xs mt-0.5">The team behind The Ocean Series</p>
+            <p class="text-[#062f47]/70 text-xs mt-0.5">The developer behind The Ocean Series</p>
         </div>
 
         {{-- ============================================= --}}
-        {{-- بطاقة المطور الأول: أحمد عبد النبي (أنت) --}}
+        {{-- بطاقة المطور: أحمد عبد النبي عبداللاه --}}
         {{-- ============================================= --}}
-        <div class="p-4 border-b border-[#f6c951]/10 hover:bg-[#f6c951]/5 transition-colors duration-200">
+        <div class="p-4">
             
             {{-- ✅ الصورة والاسم قابلان للنقر (يفتحان البورتفوليو) --}}
             <a href="{{ route('ahmed.home') }}" class="flex items-start gap-3 group/name cursor-pointer" title="عرض البورتفوليو الكامل">
@@ -87,57 +87,20 @@
                 عرض البورتفوليو الكامل
             </a>
         </div>
-
-        {{-- ============================================= --}}
-        {{-- بطاقة المطور الثاني: أحمد عبد الرحمن --}}
-        {{-- ============================================= --}}
-        <div class="p-4 hover:bg-[#f6c951]/5 transition-colors duration-200">
-            <div class="flex items-start gap-3">
-                <img 
-                    src="https://ui-avatars.com/api/?name=Ahmed+Abdulrahman&size=80&background=0a66c2&color=fff&bold=true" 
-                    alt="أحمد عبد الرحمن" 
-                    class="w-14 h-14 rounded-full border-2 border-blue-500/50 flex-shrink-0 object-cover"
-                >
-                <div class="flex-1 min-w-0">
-                    <h4 class="text-white font-bold text-sm">أحمد عبد الرحمن</h4>
-                    <p class="text-blue-400 text-xs mt-0.5">Software Engineer | QA Automation Analyst</p>
-                    <p class="text-gray-400 text-xs mt-1 flex items-center gap-1">
-                        <span>📍</span>
-                        <span>الرياض، السعودية</span>
-                    </p>
-                </div>
-            </div>
-
-            <div class="flex flex-wrap gap-1.5 mt-3">
-                <span class="bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded-full text-[10px] border border-blue-500/30">Software Engineering</span>
-                <span class="bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded-full text-[10px] border border-blue-500/30">QA Automation</span>
-                <span class="bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded-full text-[10px] border border-blue-500/30">IT Specialist</span>
-            </div>
-
-            <div class="flex flex-wrap gap-2 mt-3">
-                <a href="https://www.linkedin.com/in/ahmed-abdulrahman" target="_blank" rel="noopener noreferrer"
-                   class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0a66c2] hover:bg-[#004182] text-white text-xs font-bold rounded-lg transition-all duration-300 hover:scale-105">
-                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-                    </svg>
-                    LinkedIn
-                </a>
-            </div>
-        </div>
     </div>
 
     {{-- ✅ الزر الرئيسي --}}
     <button 
         id="team-btn"
         class="portfolio-btn relative flex items-center gap-2 px-5 py-3 text-[#062f47] font-extrabold rounded-full border-2 border-white/50 overflow-hidden cursor-pointer"
-        aria-label="عرض فريق التطوير"
+        aria-label="عرض المطور"
         style="background: linear-gradient(270deg, #f6c951, #fbbf24, #f59e0b, #f6c951, #fbbf24); background-size: 300% 100%; animation: gradientShift 6s ease infinite, gentleShake 8s ease-in-out infinite;"
     >
         <svg class="w-5 h-5 relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
         </svg>
         
-        <span class="relative z-10 text-sm">فريق التطوير</span>
+        <span class="relative z-10 text-sm">المطور</span>
         
         <span class="absolute -top-1 -right-1 flex h-3 w-3 z-20">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
@@ -192,7 +155,7 @@
         animation: shine 4s ease-in-out infinite;
     }
 
-    /* لوحة الفريق - مخفية افتراضياً */
+    /* لوحة المطور - مخفية افتراضياً */
     .team-panel {
         opacity: 0;
         pointer-events: none;
@@ -207,7 +170,7 @@
         opacity: 1;
         pointer-events: auto;
         transform: translateY(0);
-        max-height: 800px;
+        max-height: 600px;
     }
 
     /* ✅ جسر غير مرئي بين الزر واللوحة (لمنع الاختفاء المفاجئ) */
@@ -244,7 +207,7 @@
             max-height: 0;
         }
         #portfolio-btn-wrapper:hover .team-panel {
-            max-height: 700px;
+            max-height: 550px;
         }
         .team-panel img {
             width: 40px;
@@ -276,7 +239,7 @@
                 panel.style.opacity = '1';
                 panel.style.pointerEvents = 'auto';
                 panel.style.transform = 'translateY(0)';
-                panel.style.maxHeight = '800px';
+                panel.style.maxHeight = '600px';
             }
         });
 

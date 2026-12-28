@@ -3,7 +3,7 @@
 <div
     role="complementary"
     aria-label="شريط الترحيب"
-   class="topbar-wrapper w-full overflow-hidden bg-gradient-to-r from-[#f6c951] to-[#fbbf24] border-b border-[#f6c951]/30 text-[#062f47] shadow-sm"
+    class="topbar-wrapper w-full overflow-hidden bg-gradient-to-r from-[#f6c951] via-[#fbbf24] to-[#d4af37] border-b border-[#d4af37]/50 text-[#062f47] shadow-[0_2px_20px_rgba(246,201,81,0.35)]"
 >
     <div class="topbar-container relative py-1.5 md:py-2">
         <div class="topbar-track flex items-center whitespace-nowrap text-xs md:text-sm lg:text-base font-semibold" style="animation: topbar-scroll 30s linear infinite;">
