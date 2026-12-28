@@ -10,18 +10,18 @@ use Symfony\Component\HttpFoundation\Response;
 class IsAdmin
 {
     /**
-     * التحقق من أن المستخدم مسؤول (Admin)
+     * التحقق من أن المستخدم مسجل الدخول ويملك صلاحية مسؤول (Admin)
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // التحقق من تسجيل الدخول
+        // 1. التحقق من تسجيل الدخول
         if (!Auth::check()) {
             return redirect()->route('login')
                 ->with('error', 'يجب تسجيل الدخول أولاً.');
         }
 
-        // التحقق من صلاحية Admin
-        if (!Auth::user()->is_admin) {
+        // 2. التحقق من صلاحية Admin (مع تحويل آمن إلى boolean)
+        if (!(bool) Auth::user()->is_admin) {
             abort(403, 'غير مصرح لك بالوصول إلى هذه الصفحة.');
         }
 

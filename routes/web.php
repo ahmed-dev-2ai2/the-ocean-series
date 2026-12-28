@@ -1,36 +1,52 @@
 <?php
 
-use App\Http\Controllers\VideoController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\VideoController;
+use App\Http\Controllers\AhmedPortfolioController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Admin\AdminController;
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes
+| Web Routes - The Ocean Series
 |--------------------------------------------------------------------------
 */
 
+// 🏠 الصفحة الرئيسية
 Route::get('/', function () {
     return view('pages.home');
 });
 
-// 🎥 Routes الخاصة بالفيديوهات
-Route::resource('videos', VideoController::class);
+// 📄 صفحة الخدمات
 Route::get('/services', function () {
     return view('pages.services');
 })->name('services');
-use App\Http\Controllers\AhmedPortfolioController;
 
+// 🎥 مسارات الفيديوهات (Resource)
+Route::resource('videos', VideoController::class);
+
+// 🎨 مسارات البورتفوليو (/ahmed)
 Route::prefix('ahmed')->name('ahmed.')->group(function () {
-    Route::get('/',        [AhmedPortfolioController::class, 'home'])->name('home');
-    Route::get('/about',   [AhmedPortfolioController::class, 'about'])->name('about');
-    Route::get('/projects',[AhmedPortfolioController::class, 'projects'])->name('projects');
-    Route::get('/contact', [AhmedPortfolioController::class, 'contact'])->name('contact');
+    Route::get('/',         [AhmedPortfolioController::class, 'home'])->name('home');
+    Route::get('/about',    [AhmedPortfolioController::class, 'about'])->name('about');
+    Route::get('/projects', [AhmedPortfolioController::class, 'projects'])->name('projects');
+    Route::get('/contact',  [AhmedPortfolioController::class, 'contact'])->name('contact');
 });
-use App\Http\Controllers\Auth\LoginController;
 
-// 🔐 Routes تسجيل الدخول
-Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [LoginController::class, 'login']);
-Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
-Route::get('/register', [LoginController::class, 'showRegisterForm'])->name('register');
+// 🔐 مسارات تسجيل الدخول وإنشاء الحساب
+Route::get('/login',     [LoginController::class, 'showLoginForm'])->name('login');
+Route::post('/login',    [LoginController::class, 'login']);
+Route::post('/logout',   [LoginController::class, 'logout'])->name('logout');
+Route::get('/register',  [LoginController::class, 'showRegisterForm'])->name('register');
 Route::post('/register', [LoginController::class, 'register']);
+
+// 🛡️ لوحة التحكم (/admin) - محمية بتسجيل الدخول وصلاحية المدير
+Route::middleware(['auth', 'is_admin'])->prefix('admin')->name('admin.')->group(function () {
+    // الصفحة الرئيسية للوحة التحكم
+    Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+
+    // إدارة المستخدمين
+    Route::get('/users', [AdminController::class, 'users'])->name('users');
+    Route::patch('/users/{user}/toggle-admin', [AdminController::class, 'toggleAdmin'])->name('users.toggle-admin');
+    Route::delete('/users/{user}', [AdminController::class, 'destroyUser'])->name('users.destroy');
+});
