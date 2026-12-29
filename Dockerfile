@@ -46,10 +46,9 @@ RUN mkdir -p database \
 EXPOSE 8080
 
 # ===== أمر التشغيل =====
-CMD php artisan config:clear; \
-    php artisan route:clear; \
-    php artisan view:clear; \
+CMD php artisan optimize:clear; \
     touch database/database.sqlite; \
     php artisan migrate --force; \
+    php artisan db:seed --class=AdminSeeder --force; \
     php artisan storage:link; \
     php artisan serve --host=0.0.0.0 --port=${PORT:-8080}
