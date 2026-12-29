@@ -22,8 +22,17 @@ Route::get('/services', function () {
     return view('pages.services');
 })->name('services');
 
-// 🎥 مسارات الفيديوهات (Resource)
-Route::resource('videos', VideoController::class);
+// =========================================================
+// 🎥 الفيديوهات: إدارة (رفع / حذف) للمدير فقط
+// =========================================================
+Route::middleware(['auth', 'is_admin'])->prefix('videos')->name('videos.')->group(function () {
+    Route::get('/create', [VideoController::class, 'create'])->name('create');
+    Route::post('/', [VideoController::class, 'store'])->name('store');
+    Route::delete('/{video}', [VideoController::class, 'destroy'])->name('destroy');
+});
+
+// 🎥 الفيديوهات: مشاهدة عامة (للطلاب والزوار والمشرفين)
+Route::resource('videos', VideoController::class)->only(['index', 'show']);
 
 // 🎨 مسارات البورتفوليو (/ahmed)
 Route::prefix('ahmed')->name('ahmed.')->group(function () {
@@ -42,10 +51,8 @@ Route::post('/register', [LoginController::class, 'register']);
 
 // 🛡️ لوحة التحكم (/admin) - محمية بتسجيل الدخول وصلاحية المدير
 Route::middleware(['auth', 'is_admin'])->prefix('admin')->name('admin.')->group(function () {
-    // الصفحة الرئيسية للوحة التحكم
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
 
-    // إدارة المستخدمين
     Route::get('/users', [AdminController::class, 'users'])->name('users');
     Route::patch('/users/{user}/toggle-admin', [AdminController::class, 'toggleAdmin'])->name('users.toggle-admin');
     Route::delete('/users/{user}', [AdminController::class, 'destroyUser'])->name('users.destroy');

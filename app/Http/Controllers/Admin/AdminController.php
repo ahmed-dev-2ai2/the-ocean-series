@@ -18,11 +18,15 @@ class AdminController extends Controller
         $adminUsers   = User::where('is_admin', true)->count();
         $regularUsers = User::where('is_admin', false)->count();
         $recentUsers  = User::where('created_at', '>=', now()->subDays(7))->count();
+        $todayUsers   = User::whereDate('created_at', today())->count();
 
-        // عدد الفيديوهات بشكل آمن (حتى لو لم يكن موديل Video جاهزاً بعد)
-        $totalVideos = 0;
+        // الفيديوهات (بشكل آمن حتى لو لم يكن الجدول/الموديل جاهزاً)
+        $totalVideos  = 0;
+        $latestVideos = collect();
+
         if (class_exists(\App\Models\Video::class) && Schema::hasTable('videos')) {
-            $totalVideos = \App\Models\Video::count();
+            $totalVideos  = \App\Models\Video::count();
+            $latestVideos = \App\Models\Video::latest()->take(5)->get();
         }
 
         $stats = [
@@ -32,14 +36,17 @@ class AdminController extends Controller
             'usersCount'   => $totalUsers,
             'admins'       => $adminUsers,
             'regular'      => $regularUsers,
+            'students'     => $regularUsers,
             'recent'       => $recentUsers,
+            'today_users'  => $todayUsers,
+            'todayUsers'   => $todayUsers,
             'total_videos' => $totalVideos,
             'totalVideos'  => $totalVideos,
             'videos'       => $totalVideos,
             'videosCount'  => $totalVideos,
         ];
 
-        $latestUsers = User::latest()->take(5)->get();
+        $latestUsers = User::latest()->take(8)->get();
 
         return view('admin.dashboard', compact(
             'stats',
@@ -47,7 +54,9 @@ class AdminController extends Controller
             'adminUsers',
             'regularUsers',
             'recentUsers',
+            'todayUsers',
             'totalVideos',
+            'latestVideos',
             'latestUsers'
         ));
     }
@@ -88,7 +97,7 @@ class AdminController extends Controller
     }
 
     /**
-     * ترقية / تخفيض صلاحية مستخدم
+     * ترقية أو تخفيض صلاحية مستخدم
      */
     public function toggleAdmin(User $user)
     {

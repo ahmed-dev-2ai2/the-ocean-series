@@ -21,7 +21,7 @@
             <li><a href="#documents" class="hover:text-[#f6c951] transition-colors duration-300 relative group px-2 py-1">المستندات <span class="absolute bottom-0 right-0 w-0 h-0.5 bg-[#f6c951] transition-all duration-300 group-hover:w-full"></span></a></li>
             <li><a href="#follow" class="hover:text-[#f6c951] transition-colors duration-300 relative group px-2 py-1">تابع معي <span class="absolute bottom-0 right-0 w-0 h-0.5 bg-[#f6c951] transition-all duration-300 group-hover:w-full"></span></a></li>
 
-            {{-- زر الفيديوهات --}}
+            {{-- زر الفيديوهات (متاح للجميع) --}}
             <li>
                 <a href="{{ route('videos.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-amber-400 via-yellow-500 to-amber-500 hover:from-yellow-500 hover:to-yellow-600 text-[#062f47] font-extrabold rounded-full shadow-[0_4px_15px_rgba(245,158,11,0.35)] hover:shadow-[0_6px_22px_rgba(245,158,11,0.55)] transition-all duration-300 hover:-translate-y-0.5 border border-white/40 text-xs xl:text-sm">
                     <i class="fas fa-video text-xs"></i>
@@ -29,7 +29,7 @@
                 </a>
             </li>
 
-            {{-- ✅ زر احجز حصة تجريبية الذهبي (جديد) --}}
+            {{-- زر احجز حصة تجريبية --}}
             <li>
                 <a href="https://wa.me/2011111168104" target="_blank" rel="noopener noreferrer"
                    class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-gradient-to-l from-[#f6e27a] via-[#e5c158] to-[#c79a2b] hover:from-[#fff3c4] hover:via-[#f6c951] hover:to-[#d4af37] text-[#0a0a0a] font-extrabold rounded-full shadow-[0_0_22px_rgba(212,175,55,0.5)] hover:shadow-[0_0_35px_rgba(246,201,81,0.8)] transition-all duration-300 hover:-translate-y-0.5 border border-white/50 text-xs xl:text-sm">
@@ -38,10 +38,9 @@
                 </a>
             </li>
 
-            {{-- ✅ زر الانضمام / حساب المستخدم --}}
+            {{-- زر الانضمام / حساب المستخدم --}}
             <li>
                 @auth
-                    {{-- مسجل دخول --}}
                     <div class="relative" x-data="{ open: false }">
                         <button @click="open = !open" @click.away="open = false"
                                 class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-full transition-all duration-300 border border-[#f6c951]/40 text-xs xl:text-sm">
@@ -50,13 +49,15 @@
                             <i class="fas fa-chevron-down text-[10px]"></i>
                         </button>
 
-                        {{-- قائمة منسدلة --}}
                         <div x-show="open" x-transition x-cloak
                              class="absolute left-0 mt-2 w-48 bg-[#101820] rounded-xl shadow-2xl border border-[#f6c951]/30 overflow-hidden z-50">
-                            <a href="/admin" class="flex items-center gap-2 px-4 py-3 text-white hover:bg-[#f6c951]/10 transition text-sm border-b border-[#f6c951]/10">
-                                <i class="fas fa-tachometer-alt text-[#f6c951]"></i>
-                                لوحة التحكم
-                            </a>
+                            {{-- ✅ رابط لوحة التحكم يظهر للمدير فقط --}}
+                            @if(Auth::user()->is_admin)
+                                <a href="/admin" class="flex items-center gap-2 px-4 py-3 text-white hover:bg-[#f6c951]/10 transition text-sm border-b border-[#f6c951]/10">
+                                    <i class="fas fa-tachometer-alt text-[#f6c951]"></i>
+                                    لوحة التحكم
+                                </a>
+                            @endif
                             <form action="{{ route('logout') }}" method="POST">
                                 @csrf
                                 <button type="submit" class="w-full flex items-center gap-2 px-4 py-3 text-red-400 hover:bg-red-500/10 transition text-sm">
@@ -67,12 +68,10 @@
                         </div>
                     </div>
                 @else
-                    {{-- زائر: زر الانضمام --}}
                     <a href="{{ route('login') }}"
                        class="group relative inline-flex items-center gap-1.5 px-4 py-1.5 bg-gradient-to-r from-[#f6c951] to-[#f59e0b] hover:from-[#f59e0b] hover:to-[#f6c951] text-[#062f47] font-extrabold rounded-full shadow-[0_4px_15px_rgba(245,158,11,0.4)] hover:shadow-[0_6px_22px_rgba(245,158,11,0.6)] transition-all duration-300 hover:-translate-y-0.5 text-xs xl:text-sm border border-white/40">
                         <i class="fas fa-user-plus group-hover:scale-110 transition-transform duration-300"></i>
                         <span>الانضمام</span>
-                        {{-- نقطة وامضة --}}
                         <span class="absolute -top-1 -right-1 flex h-2.5 w-2.5">
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
                             <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500 border-2 border-white"></span>
@@ -100,13 +99,14 @@
             <li class="w-full"><a href="#documents" class="block text-right hover:text-[#f6c951] hover:bg-[#f6c951]/10 px-4 py-2 rounded-lg" @click="mobileMenuOpen = false">المستندات</a></li>
             <li class="w-full"><a href="#follow" class="block text-right hover:text-[#f6c951] hover:bg-[#f6c951]/10 px-4 py-2 rounded-lg" @click="mobileMenuOpen = false">تابع معي</a></li>
 
+            {{-- مكتبة الفيديوهات (متاحة للجميع) --}}
             <li class="w-full pt-2 border-t border-[#f6c951]/20">
                 <a href="{{ route('videos.index') }}" class="block text-center bg-gradient-to-r from-amber-400 to-yellow-500 text-[#062f47] font-extrabold px-4 py-3 rounded-full" @click="mobileMenuOpen = false">
-                    🎥 إدارة الفيديوهات
+                    🎥 مكتبة الفيديوهات التعليمية
                 </a>
             </li>
 
-            {{-- ✅ زر احجز حصة تجريبية (موبايل) --}}
+            {{-- زر احجز حصة تجريبية (موبايل) --}}
             <li class="w-full">
                 <a href="https://wa.me/2011111168104" target="_blank" rel="noopener noreferrer"
                    class="block text-center bg-gradient-to-l from-[#f6e27a] via-[#e5c158] to-[#c79a2b] text-[#0a0a0a] font-extrabold px-4 py-3 rounded-full shadow-[0_0_25px_rgba(212,175,55,0.45)]"
@@ -115,7 +115,7 @@
                 </a>
             </li>
 
-            {{-- ✅ زر الانضمام / حساب المستخدم (موبايل) --}}
+            {{-- حساب المستخدم (موبايل) --}}
             <li class="w-full pt-2 border-t border-[#f6c951]/20">
                 @auth
                     <div class="space-y-2">
@@ -123,9 +123,14 @@
                             <i class="fas fa-user-circle text-[#f6c951]"></i>
                             <span class="text-sm">{{ Auth::user()->name }}</span>
                         </div>
-                        <a href="/admin" class="block text-center bg-[#f6c951]/20 text-[#f6c951] font-bold px-4 py-2 rounded-lg" @click="mobileMenuOpen = false">
-                            ⚙️ لوحة التحكم
-                        </a>
+
+                        {{-- ✅ رابط لوحة التحكم للمدير فقط --}}
+                        @if(Auth::user()->is_admin)
+                            <a href="/admin" class="block text-center bg-[#f6c951]/20 text-[#f6c951] font-bold px-4 py-2 rounded-lg" @click="mobileMenuOpen = false">
+                                ⚙️ لوحة التحكم
+                            </a>
+                        @endif
+
                         <form action="{{ route('logout') }}" method="POST">
                             @csrf
                             <button type="submit" class="w-full text-center bg-red-500/20 text-red-400 font-bold px-4 py-2 rounded-lg">

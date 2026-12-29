@@ -15,27 +15,40 @@ class LoginController extends Controller
      */
     public function showLoginForm()
     {
+        if (Auth::check()) {
+            return Auth::user()->is_admin ? redirect('/admin') : redirect('/');
+        }
+
         return view('auth.login');
     }
 
     /**
-     * معالجة تسجيل الدخول
+     * تنفيذ تسجيل الدخول
      */
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email'    => 'required|email',
-            'password' => 'required',
+            'email'    => ['required', 'email'],
+            'password' => ['required'],
+        ], [
+            'email.required'    => 'البريد الإلكتروني مطلوب.',
+            'email.email'       => 'صيغة البريد الإلكتروني غير صحيحة.',
+            'password.required' => 'كلمة المرور مطلوبة.',
         ]);
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
-            return redirect()->intended('/admin');
+
+            if (Auth::user()->is_admin) {
+                return redirect()->intended('/admin');
+            }
+
+            return redirect()->intended('/');
         }
 
-        return back()->withErrors([
-            'email' => 'بيانات الدخول غير صحيحة.',
-        ])->onlyInput('email');
+        return back()
+            ->withErrors(['email' => 'بيانات الدخول غير صحيحة.'])
+            ->onlyInput('email');
     }
 
     /**
@@ -46,45 +59,51 @@ class LoginController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect('/');
     }
 
     /**
-     * عرض صفحة إنشاء حساب جديد
+     * عرض صفحة إنشاء الحساب
      */
     public function showRegisterForm()
     {
+        if (Auth::check()) {
+            return redirect('/');
+        }
+
         return view('auth.register');
     }
 
     /**
-     * معالجة إنشاء حساب جديد
+     * إنشاء حساب جديد وحفظه في قاعدة البيانات
      */
     public function register(Request $request)
     {
-        $validated = $request->validate([
-            'name'     => 'required|string|max:255',
-            'email'    => 'required|email|unique:users,email',
-            'password' => 'required|min:8|confirmed',
+        $data = $request->validate([
+            'name'     => ['required', 'string', 'max:255'],
+            'email'    => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
-            'name.required'      => 'الاسم مطلوب.',
-            'email.required'     => 'البريد الإلكتروني مطلوب.',
-            'email.email'        => 'البريد الإلكتروني غير صحيح.',
-            'email.unique'       => 'هذا البريد الإلكتروني مسجل بالفعل.',
-            'password.required'  => 'كلمة المرور مطلوبة.',
-            'password.min'       => 'كلمة المرور يجب أن تكون 8 أحرف على الأقل.',
-            'password.confirmed' => 'كلمتا المرور غير متطابقتين.',
+            'name.required'        => 'الاسم الكامل مطلوب.',
+            'email.required'       => 'البريد الإلكتروني مطلوب.',
+            'email.email'          => 'صيغة البريد الإلكتروني غير صحيحة.',
+            'email.unique'         => 'هذا البريد الإلكتروني مسجّل بالفعل.',
+            'password.required'    => 'كلمة المرور مطلوبة.',
+            'password.min'         => 'كلمة المرور يجب أن تكون 8 أحرف على الأقل.',
+            'password.confirmed'   => 'تأكيد كلمة المرور غير مطابق.',
         ]);
 
         $user = User::create([
-            'name'     => $name = $validated['name'],
-            'email'    => $validated['email'],
-            'password' => Hash::make($validated['password']),
+            'name'     => $data['name'],
+            'email'    => $data['email'],
+            'password' => Hash::make($data['password']),
             'is_admin' => false,
         ]);
 
         Auth::login($user);
+        $request->session()->regenerate();
 
-        return redirect('/')->with('success', '🎉 مرحباً بك في عائلة المنصة!');
+        return redirect('/')->with('success', 'تم إنشاء حسابك بنجاح! أهلاً بك في سلسلة المحيط 🌊');
     }
 }

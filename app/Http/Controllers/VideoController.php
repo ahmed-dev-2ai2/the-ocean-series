@@ -8,6 +8,19 @@ use Illuminate\Support\Facades\Storage;
 
 class VideoController extends Controller
 {
+    /**
+     * 🛡️ طبقة حماية إضافية: إدارة الفيديوهات (رفع / حذف) للمدير فقط
+     */
+    private function ensureAdmin(): void
+    {
+        if (!auth()->check() || !(bool) auth()->user()->is_admin) {
+            abort(403, 'غير مصرح لك بإدارة الفيديوهات.');
+        }
+    }
+
+    /**
+     * 🎥 قائمة الفيديوهات (متاحة للجميع)
+     */
     public function index()
     {
         $videos = Video::where('status', 'active')
@@ -17,17 +30,36 @@ class VideoController extends Controller
         return view('videos.index', compact('videos'));
     }
 
+    /**
+     * 🎥 عرض فيديو واحد (متاح للجميع)
+     */
+    public function show($id)
+    {
+        $video = Video::findOrFail($id);
+        return view('videos.show', compact('video'));
+    }
+
+    /**
+     * ➕ صفحة رفع فيديو جديد (للمدير فقط)
+     */
     public function create()
     {
+        $this->ensureAdmin();
+
         return view('videos.create');
     }
 
+    /**
+     * 📤 حفظ فيديو جديد (للمدير فقط)
+     */
     public function store(Request $request)
     {
+        $this->ensureAdmin();
+
         $request->validate([
-            'title'       => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'video'       => 'required|file|mimes:mp4,mov,ogg,qt,webm,mkv,avi|max:512000',
+            'title'        => 'required|string|max:255',
+            'description'  => 'nullable|string',
+            'video'        => 'required|file|mimes:mp4,mov,ogg,qt,webm,mkv,avi|max:512000',
         ]);
 
         if ($request->hasFile('video')) {
@@ -45,15 +77,15 @@ class VideoController extends Controller
             }
 
             Video::create([
-                'title'       => $request->title,
-                'description' => $request->description,
-                'video_path'  => $path,
-                'video_url'   => $videoUrl,
-                'video_disk'  => $disk,
-                'mime_type'   => $file->getClientMimeType(),
-                'file_size'   => $file->getSize(),
-                'status'      => 'active',
-                'level'       => $request->level,
+                'title'        => $request->title,
+                'description'  => $request->description,
+                'video_path'   => $path,
+                'video_url'    => $videoUrl,
+                'video_disk'   => $disk,
+                'mime_type'    => $file->getClientMimeType(),
+                'file_size'    => $file->getSize(),
+                'status'       => 'active',
+                'level'        => $request->level,
                 'teacher_name' => $request->teacher_name,
             ]);
 
@@ -64,15 +96,13 @@ class VideoController extends Controller
         return back()->with('error', '❌ حدث خطأ أثناء رفع الفيديو.');
     }
 
-    // 🔥 هذه الدالة الجديدة (المفقودة) لعرض الفيديو
-    public function show($id)
-    {
-        $video = Video::findOrFail($id);
-        return view('videos.show', compact('video'));
-    }
-
+    /**
+     * 🗑️ حذف فيديو (للمدير فقط)
+     */
     public function destroy(Video $video)
     {
+        $this->ensureAdmin();
+
         if ($video->video_path && Storage::disk($video->video_disk ?? 'public')->exists($video->video_path)) {
             Storage::disk($video->video_disk ?? 'public')->delete($video->video_path);
         }
