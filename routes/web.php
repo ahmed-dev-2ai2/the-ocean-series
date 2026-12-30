@@ -1,4 +1,4 @@
-<?php
+\<?php
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\VideoController;
@@ -9,6 +9,7 @@ use App\Http\Controllers\OrderController;
 
 use App\Http\Controllers\Admin\DocumentController as AdminDocumentController;
 use App\Http\Controllers\DocumentController     as PublicDocumentController;
+use App\Http\Controllers\Admin\OrderController   as AdminOrderController;
 
 /*
 |--------------------------------------------------------------------------
@@ -73,6 +74,7 @@ Route::middleware(['auth', 'is_admin'])->prefix('admin')->name('admin.')->group(
     Route::patch('/users/{user}/toggle-admin', [AdminController::class, 'toggleAdmin'])->name('users.toggle-admin');
     Route::delete('/users/{user}', [AdminController::class, 'destroyUser'])->name('users.destroy');
 
+    // 📄 إدارة المستندات
     Route::prefix('documents')->name('documents.')->group(function () {
         Route::get('/', [AdminDocumentController::class, 'index'])->name('index');
         Route::get('/create', [AdminDocumentController::class, 'create'])->name('create');
@@ -82,5 +84,13 @@ Route::middleware(['auth', 'is_admin'])->prefix('admin')->name('admin.')->group(
         Route::patch('/{document}/toggle-status', [AdminDocumentController::class, 'toggleStatus'])->name('toggle-status');
         Route::delete('/{document}', [AdminDocumentController::class, 'destroy'])->name('destroy');
         Route::get('/{document}/download', [AdminDocumentController::class, 'download'])->name('download');
+    });
+
+    // 💰 إدارة الطلبات والمبيعات (المرحلة C)
+    Route::prefix('orders')->name('orders.')->group(function () {
+        Route::get('/', [AdminOrderController::class, 'index'])->name('index');
+        Route::get('/{order}', [AdminOrderController::class, 'show'])->name('show');
+        Route::patch('/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('update-status');
+        Route::delete('/{order}', [AdminOrderController::class, 'destroy'])->name('destroy');
     });
 });
