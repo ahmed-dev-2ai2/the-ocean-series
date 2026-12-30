@@ -35,8 +35,14 @@
                     <i class="fas fa-users ml-1 text-xs"></i> المستخدمون
                 </a>
 
+                {{-- 📄 المستندات --}}
+                <a href="{{ route('admin.documents.index') }}"
+                   class="px-3.5 py-2 rounded-full transition-all {{ $active === 'documents' || request()->routeIs('admin.documents.*') ? 'bg-[#f6c951]/15 text-[#f6c951] border border-[#f6c951]/50 shadow-[0_0_15px_rgba(246,201,81,0.2)]' : 'text-gray-300 hover:text-[#f6c951] hover:bg-[#f6c951]/10' }}">
+                    <i class="fas fa-file-pdf ml-1 text-xs"></i> المستندات
+                </a>
+
                 <a href="{{ route('videos.index') }}"
-                   class="px-3.5 py-2 rounded-full transition-all {{ request()->routeIs('videos.*') ? 'bg-[#f6c951]/15 text-[#f6c951] border border-[#f6c951]/50' : 'text-gray-300 hover:text-[#f6c951] hover:bg-[#f6c951]/10' }}">
+                   class="px-3.5 py-2 rounded-full transition-all {{ $active === 'videos' || request()->routeIs('videos.*') ? 'bg-[#f6c951]/15 text-[#f6c951] border border-[#f6c951]/50' : 'text-gray-300 hover:text-[#f6c951] hover:bg-[#f6c951]/10' }}">
                     <i class="fas fa-video ml-1 text-xs"></i> الفيديوهات
                 </a>
 
@@ -75,6 +81,13 @@
                    class="px-3 py-2 rounded-full {{ request()->routeIs('admin.users') ? 'bg-[#f6c951]/20 text-[#f6c951]' : 'bg-white/5 text-gray-300' }}">
                     المستخدمون
                 </a>
+
+                {{-- 📄 المستندات --}}
+                <a href="{{ route('admin.documents.index') }}"
+                   class="px-3 py-2 rounded-full {{ request()->routeIs('admin.documents.*') ? 'bg-[#f6c951]/20 text-[#f6c951]' : 'bg-white/5 text-gray-300' }}">
+                    المستندات
+                </a>
+
                 <a href="{{ route('videos.index') }}"
                    class="px-3 py-2 rounded-full {{ request()->routeIs('videos.*') ? 'bg-[#f6c951]/20 text-[#f6c951]' : 'bg-white/5 text-gray-300' }}">
                     الفيديوهات
