@@ -5,6 +5,10 @@ use App\Http\Controllers\VideoController;
 use App\Http\Controllers\AhmedPortfolioController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\OrderController;
+
+use App\Http\Controllers\Admin\DocumentController as AdminDocumentController;
+use App\Http\Controllers\DocumentController     as PublicDocumentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -12,24 +16,14 @@ use App\Http\Controllers\Admin\AdminController;
 |--------------------------------------------------------------------------
 */
 
-// ✅ مسار الفحص الصحي الخاص بـ Railway (Healthcheck)
 Route::get('/health', function () {
     return response('OK', 200)->header('Content-Type', 'text/plain');
 })->name('health');
 
-// 🏠 الصفحة الرئيسية
-Route::get('/', function () {
-    return view('pages.home');
-});
+Route::get('/', function () { return view('pages.home'); });
+Route::get('/services', function () { return view('pages.services'); })->name('services');
 
-// 📄 صفحة الخدمات
-Route::get('/services', function () {
-    return view('pages.services');
-})->name('services');
-
-// =========================================================
-// 🎥 الفيديوهات: إدارة (رفع / تعديل / حذف / تعطيل) للمدير فقط
-// =========================================================
+// 🎥 الفيديوهات: إدارة (للمدير فقط)
 Route::middleware(['auth', 'is_admin'])->prefix('videos')->name('videos.')->group(function () {
     Route::get('/create', [VideoController::class, 'create'])->name('create');
     Route::post('/', [VideoController::class, 'store'])->name('store');
@@ -38,11 +32,25 @@ Route::middleware(['auth', 'is_admin'])->prefix('videos')->name('videos.')->grou
     Route::patch('/{video}/toggle-status', [VideoController::class, 'toggleStatus'])->name('toggle-status');
     Route::delete('/{video}', [VideoController::class, 'destroy'])->name('destroy');
 });
-
-// 🎥 الفيديوهات: مشاهدة عامة (للطلاب والزوار والمشرفين)
 Route::resource('videos', VideoController::class)->only(['index', 'show']);
 
-// 🎨 مسارات البورتفوليو (/ahmed)
+// 📄 المستندات (عام - للطلاب والزوار)
+Route::prefix('documents')->name('documents.')->group(function () {
+    Route::get('/', [PublicDocumentController::class, 'index'])->name('index');
+    Route::get('/{document}', [PublicDocumentController::class, 'show'])->name('show');
+    Route::get('/{document}/download', [PublicDocumentController::class, 'download'])->name('download');
+});
+
+// 🛒 الطلبات والدفع (تتطلب تسجيل الدخول)
+Route::middleware('auth')->prefix('orders')->name('orders.')->group(function () {
+    Route::get('/', [OrderController::class, 'index'])->name('index');
+    Route::post('/initiate/{product}', [OrderController::class, 'initiate'])->name('initiate');
+    Route::get('/{order}/checkout', [OrderController::class, 'checkout'])->name('checkout');
+    Route::post('/{order}/test-pay', [OrderController::class, 'testPay'])->name('test-pay');
+    Route::get('/{order}/success', [OrderController::class, 'success'])->name('success');
+});
+
+// 🎨 البورتفوليو
 Route::prefix('ahmed')->name('ahmed.')->group(function () {
     Route::get('/',         [AhmedPortfolioController::class, 'home'])->name('home');
     Route::get('/about',    [AhmedPortfolioController::class, 'about'])->name('about');
@@ -50,20 +58,29 @@ Route::prefix('ahmed')->name('ahmed.')->group(function () {
     Route::get('/contact',  [AhmedPortfolioController::class, 'contact'])->name('contact');
 });
 
-// 🔐 مسارات تسجيل الدخول وإنشاء الحساب
+// 🔐 المصادقة
 Route::get('/login',     [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login',    [LoginController::class, 'login']);
 Route::post('/logout',   [LoginController::class, 'logout'])->name('logout');
 Route::get('/register',  [LoginController::class, 'showRegisterForm'])->name('register');
 Route::post('/register', [LoginController::class, 'register']);
 
-// 🛡️ لوحة التحكم (/admin) - محمية بتسجيل الدخول وصلاحية المدير
+// 🛡️ لوحة التحكم
 Route::middleware(['auth', 'is_admin'])->prefix('admin')->name('admin.')->group(function () {
-    // الصفحة الرئيسية للوحة التحكم
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
 
-    // إدارة المستخدمين
     Route::get('/users', [AdminController::class, 'users'])->name('users');
     Route::patch('/users/{user}/toggle-admin', [AdminController::class, 'toggleAdmin'])->name('users.toggle-admin');
     Route::delete('/users/{user}', [AdminController::class, 'destroyUser'])->name('users.destroy');
+
+    Route::prefix('documents')->name('documents.')->group(function () {
+        Route::get('/', [AdminDocumentController::class, 'index'])->name('index');
+        Route::get('/create', [AdminDocumentController::class, 'create'])->name('create');
+        Route::post('/', [AdminDocumentController::class, 'store'])->name('store');
+        Route::get('/{document}/edit', [AdminDocumentController::class, 'edit'])->name('edit');
+        Route::match(['put', 'patch'], '/{document}', [AdminDocumentController::class, 'update'])->name('update');
+        Route::patch('/{document}/toggle-status', [AdminDocumentController::class, 'toggleStatus'])->name('toggle-status');
+        Route::delete('/{document}', [AdminDocumentController::class, 'destroy'])->name('destroy');
+        Route::get('/{document}/download', [AdminDocumentController::class, 'download'])->name('download');
+    });
 });

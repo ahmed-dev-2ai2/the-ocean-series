@@ -15,13 +15,49 @@
 
         {{-- القائمة الرئيسية (كمبيوتر) --}}
         <ul class="hidden lg:flex gap-3 xl:gap-5 text-white font-bold text-sm xl:text-base items-center">
-            <li><a href="/" class="hover:text-[#f6c951] transition-colors duration-300 relative group px-2 py-1">الصفحة الرئيسية <span class="absolute bottom-0 right-0 w-0 h-0.5 bg-[#f6c951] transition-all duration-300 group-hover:w-full"></span></a></li>
-            <li><a href="#about" class="hover:text-[#f6c951] transition-colors duration-300 relative group px-2 py-1">نبذة عني <span class="absolute bottom-0 right-0 w-0 h-0.5 bg-[#f6c951] transition-all duration-300 group-hover:w-full"></span></a></li>
-            <li><a href="#dashboard" class="hover:text-[#f6c951] transition-colors duration-300 relative group px-2 py-1">لوحة التحكم <span class="absolute bottom-0 right-0 w-0 h-0.5 bg-[#f6c951] transition-all duration-300 group-hover:w-full"></span></a></li>
-            <li><a href="#documents" class="hover:text-[#f6c951] transition-colors duration-300 relative group px-2 py-1">المستندات <span class="absolute bottom-0 right-0 w-0 h-0.5 bg-[#f6c951] transition-all duration-300 group-hover:w-full"></span></a></li>
-            <li><a href="#follow" class="hover:text-[#f6c951] transition-colors duration-300 relative group px-2 py-1">تابع معي <span class="absolute bottom-0 right-0 w-0 h-0.5 bg-[#f6c951] transition-all duration-300 group-hover:w-full"></span></a></li>
+            <li>
+                <a href="/" class="hover:text-[#f6c951] transition-colors duration-300 relative group px-2 py-1 {{ request()->is('/') ? 'text-[#f6c951]' : '' }}">
+                    الصفحة الرئيسية
+                    <span class="absolute bottom-0 right-0 w-0 h-0.5 bg-[#f6c951] transition-all duration-300 group-hover:w-full"></span>
+                </a>
+            </li>
+            <li>
+                <a href="/#about" class="hover:text-[#f6c951] transition-colors duration-300 relative group px-2 py-1">
+                    نبذة عني
+                    <span class="absolute bottom-0 right-0 w-0 h-0.5 bg-[#f6c951] transition-all duration-300 group-hover:w-full"></span>
+                </a>
+            </li>
 
-            {{-- زر الفيديوهات (متاح للجميع) --}}
+            {{-- ✅ لوحة التحكم: للأدمن فقط --}}
+            @auth
+                @if(Auth::user()->is_admin)
+                    <li>
+                        <a href="{{ route('admin.dashboard') }}"
+                           class="transition-colors duration-300 relative group px-2 py-1 {{ request()->routeIs('admin.*') ? 'text-[#f6c951]' : 'hover:text-[#f6c951]' }}">
+                            لوحة التحكم
+                            <span class="absolute bottom-0 right-0 w-0 h-0.5 bg-[#f6c951] transition-all duration-300 group-hover:w-full"></span>
+                        </a>
+                    </li>
+                @endif
+            @endauth
+
+            {{-- ✅ المستندات: للجميع (طلاب وزوار وأدمن) --}}
+            <li>
+                <a href="{{ route('documents.index') }}"
+                   class="transition-colors duration-300 relative group px-2 py-1 {{ request()->routeIs('documents.*') ? 'text-[#f6c951]' : 'hover:text-[#f6c951]' }}">
+                    المستندات
+                    <span class="absolute bottom-0 right-0 w-0 h-0.5 bg-[#f6c951] transition-all duration-300 group-hover:w-full"></span>
+                </a>
+            </li>
+
+            <li>
+                <a href="/#follow" class="hover:text-[#f6c951] transition-colors duration-300 relative group px-2 py-1">
+                    تابع معي
+                    <span class="absolute bottom-0 right-0 w-0 h-0.5 bg-[#f6c951] transition-all duration-300 group-hover:w-full"></span>
+                </a>
+            </li>
+
+            {{-- زر الفيديوهات --}}
             <li>
                 <a href="{{ route('videos.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-amber-400 via-yellow-500 to-amber-500 hover:from-yellow-500 hover:to-yellow-600 text-[#062f47] font-extrabold rounded-full shadow-[0_4px_15px_rgba(245,158,11,0.35)] hover:shadow-[0_6px_22px_rgba(245,158,11,0.55)] transition-all duration-300 hover:-translate-y-0.5 border border-white/40 text-xs xl:text-sm">
                     <i class="fas fa-video text-xs"></i>
@@ -51,9 +87,8 @@
 
                         <div x-show="open" x-transition x-cloak
                              class="absolute left-0 mt-2 w-48 bg-[#101820] rounded-xl shadow-2xl border border-[#f6c951]/30 overflow-hidden z-50">
-                            {{-- ✅ رابط لوحة التحكم يظهر للمدير فقط --}}
                             @if(Auth::user()->is_admin)
-                                <a href="/admin" class="flex items-center gap-2 px-4 py-3 text-white hover:bg-[#f6c951]/10 transition text-sm border-b border-[#f6c951]/10">
+                                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 px-4 py-3 text-white hover:bg-[#f6c951]/10 transition text-sm border-b border-[#f6c951]/10">
                                     <i class="fas fa-tachometer-alt text-[#f6c951]"></i>
                                     لوحة التحكم
                                 </a>
@@ -94,19 +129,30 @@
     <div id="mobile-menu" x-show="mobileMenuOpen" x-transition x-cloak class="lg:hidden bg-[#101820] border-t border-[#f6c951]/20">
         <ul class="flex flex-col items-end px-6 py-4 space-y-3 text-white font-bold text-base">
             <li class="w-full"><a href="/" class="block text-right hover:text-[#f6c951] hover:bg-[#f6c951]/10 px-4 py-2 rounded-lg" @click="mobileMenuOpen = false">الصفحة الرئيسية</a></li>
-            <li class="w-full"><a href="#about" class="block text-right hover:text-[#f6c951] hover:bg-[#f6c951]/10 px-4 py-2 rounded-lg" @click="mobileMenuOpen = false">نبذة عني</a></li>
-            <li class="w-full"><a href="#dashboard" class="block text-right hover:text-[#f6c951] hover:bg-[#f6c951]/10 px-4 py-2 rounded-lg" @click="mobileMenuOpen = false">لوحة التحكم</a></li>
-            <li class="w-full"><a href="#documents" class="block text-right hover:text-[#f6c951] hover:bg-[#f6c951]/10 px-4 py-2 rounded-lg" @click="mobileMenuOpen = false">المستندات</a></li>
-            <li class="w-full"><a href="#follow" class="block text-right hover:text-[#f6c951] hover:bg-[#f6c951]/10 px-4 py-2 rounded-lg" @click="mobileMenuOpen = false">تابع معي</a></li>
+            <li class="w-full"><a href="/#about" class="block text-right hover:text-[#f6c951] hover:bg-[#f6c951]/10 px-4 py-2 rounded-lg" @click="mobileMenuOpen = false">نبذة عني</a></li>
 
-            {{-- مكتبة الفيديوهات (متاحة للجميع) --}}
+            {{-- لوحة التحكم (للأدمن فقط) --}}
+            @auth
+                @if(Auth::user()->is_admin)
+                    <li class="w-full">
+                        <a href="{{ route('admin.dashboard') }}" class="block text-right hover:text-[#f6c951] hover:bg-[#f6c951]/10 px-4 py-2 rounded-lg" @click="mobileMenuOpen = false">لوحة التحكم</a>
+                    </li>
+                @endif
+            @endauth
+
+            {{-- المستندات (للجميع) --}}
+            <li class="w-full">
+                <a href="{{ route('documents.index') }}" class="block text-right hover:text-[#f6c951] hover:bg-[#f6c951]/10 px-4 py-2 rounded-lg" @click="mobileMenuOpen = false">المستندات</a>
+            </li>
+
+            <li class="w-full"><a href="/#follow" class="block text-right hover:text-[#f6c951] hover:bg-[#f6c951]/10 px-4 py-2 rounded-lg" @click="mobileMenuOpen = false">تابع معي</a></li>
+
             <li class="w-full pt-2 border-t border-[#f6c951]/20">
                 <a href="{{ route('videos.index') }}" class="block text-center bg-gradient-to-r from-amber-400 to-yellow-500 text-[#062f47] font-extrabold px-4 py-3 rounded-full" @click="mobileMenuOpen = false">
                     🎥 مكتبة الفيديوهات التعليمية
                 </a>
             </li>
 
-            {{-- زر احجز حصة تجريبية (موبايل) --}}
             <li class="w-full">
                 <a href="https://wa.me/2011111168104" target="_blank" rel="noopener noreferrer"
                    class="block text-center bg-gradient-to-l from-[#f6e27a] via-[#e5c158] to-[#c79a2b] text-[#0a0a0a] font-extrabold px-4 py-3 rounded-full shadow-[0_0_25px_rgba(212,175,55,0.45)]"
@@ -115,7 +161,6 @@
                 </a>
             </li>
 
-            {{-- حساب المستخدم (موبايل) --}}
             <li class="w-full pt-2 border-t border-[#f6c951]/20">
                 @auth
                     <div class="space-y-2">
@@ -123,14 +168,11 @@
                             <i class="fas fa-user-circle text-[#f6c951]"></i>
                             <span class="text-sm">{{ Auth::user()->name }}</span>
                         </div>
-
-                        {{-- ✅ رابط لوحة التحكم للمدير فقط --}}
                         @if(Auth::user()->is_admin)
-                            <a href="/admin" class="block text-center bg-[#f6c951]/20 text-[#f6c951] font-bold px-4 py-2 rounded-lg" @click="mobileMenuOpen = false">
+                            <a href="{{ route('admin.dashboard') }}" class="block text-center bg-[#f6c951]/20 text-[#f6c951] font-bold px-4 py-2 rounded-lg" @click="mobileMenuOpen = false">
                                 ⚙️ لوحة التحكم
                             </a>
                         @endif
-
                         <form action="{{ route('logout') }}" method="POST">
                             @csrf
                             <button type="submit" class="w-full text-center bg-red-500/20 text-red-400 font-bold px-4 py-2 rounded-lg">
