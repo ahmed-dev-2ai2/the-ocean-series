@@ -50,6 +50,17 @@
                 </a>
             </li>
 
+            {{-- ⭐ مكتبتي: للمستخدمين المسجلين فقط --}}
+            @auth
+                <li>
+                    <a href="{{ route('library.index') }}"
+                       class="transition-colors duration-300 relative group px-2 py-1 {{ request()->routeIs('library.*') ? 'text-[#f6c951]' : 'hover:text-[#f6c951]' }}">
+                        📚 مكتبتي
+                        <span class="absolute bottom-0 right-0 w-0 h-0.5 bg-[#f6c951] transition-all duration-300 group-hover:w-full"></span>
+                    </a>
+                </li>
+            @endauth
+
             <li>
                 <a href="/#follow" class="hover:text-[#f6c951] transition-colors duration-300 relative group px-2 py-1">
                     تابع معي
@@ -87,12 +98,19 @@
 
                         <div x-show="open" x-transition x-cloak
                              class="absolute left-0 mt-2 w-48 bg-[#101820] rounded-xl shadow-2xl border border-[#f6c951]/30 overflow-hidden z-50">
+                            {{-- ⭐ مكتبتي في القائمة المنسدلة --}}
+                            <a href="{{ route('library.index') }}" class="flex items-center gap-2 px-4 py-3 text-white hover:bg-[#f6c951]/10 transition text-sm border-b border-[#f6c951]/10">
+                                <i class="fas fa-book-open text-[#f6c951]"></i>
+                                📚 مكتبتي
+                            </a>
+
                             @if(Auth::user()->is_admin)
                                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 px-4 py-3 text-white hover:bg-[#f6c951]/10 transition text-sm border-b border-[#f6c951]/10">
                                     <i class="fas fa-tachometer-alt text-[#f6c951]"></i>
                                     لوحة التحكم
                                 </a>
                             @endif
+
                             <form action="{{ route('logout') }}" method="POST">
                                 @csrf
                                 <button type="submit" class="w-full flex items-center gap-2 px-4 py-3 text-red-400 hover:bg-red-500/10 transition text-sm">
@@ -145,6 +163,13 @@
                 <a href="{{ route('documents.index') }}" class="block text-right hover:text-[#f6c951] hover:bg-[#f6c951]/10 px-4 py-2 rounded-lg" @click="mobileMenuOpen = false">المستندات</a>
             </li>
 
+            {{-- ⭐ مكتبتي (للمسجلين فقط) --}}
+            @auth
+                <li class="w-full">
+                    <a href="{{ route('library.index') }}" class="block text-right hover:text-[#f6c951] hover:bg-[#f6c951]/10 px-4 py-2 rounded-lg" @click="mobileMenuOpen = false">📚 مكتبتي</a>
+                </li>
+            @endauth
+
             <li class="w-full"><a href="/#follow" class="block text-right hover:text-[#f6c951] hover:bg-[#f6c951]/10 px-4 py-2 rounded-lg" @click="mobileMenuOpen = false">تابع معي</a></li>
 
             <li class="w-full pt-2 border-t border-[#f6c951]/20">
@@ -168,6 +193,9 @@
                             <i class="fas fa-user-circle text-[#f6c951]"></i>
                             <span class="text-sm">{{ Auth::user()->name }}</span>
                         </div>
+                        <a href="{{ route('library.index') }}" class="block text-center bg-[#f6c951]/20 text-[#f6c951] font-bold px-4 py-2 rounded-lg" @click="mobileMenuOpen = false">
+                            📚 مكتبتي
+                        </a>
                         @if(Auth::user()->is_admin)
                             <a href="{{ route('admin.dashboard') }}" class="block text-center bg-[#f6c951]/20 text-[#f6c951] font-bold px-4 py-2 rounded-lg" @click="mobileMenuOpen = false">
                                 ⚙️ لوحة التحكم

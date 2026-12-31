@@ -15,7 +15,7 @@
             { icon: '⚙️', text: 'المنصة حالياً في مرحلة التشغيل التجريبي (Demo) وجاري التحديث', link: null }
         ],
         init() {
-            if (localStorage.getItem('topBarClosed') === 'true') {
+            if (sessionStorage.getItem('topBarClosed') === 'true') {
                 this.visible = false;
             }
             setInterval(() => {
@@ -35,7 +35,7 @@
         },
         close() {
             this.visible = false;
-            localStorage.setItem('topBarClosed', 'true');
+            sessionStorage.setItem('topBarClosed', 'true');
         },
         handleTouchStart(e) {
             this.touchStartX = e.changedTouches[0].screenX;
@@ -139,4 +139,3 @@
         </template>
     </div>
 </div>
-

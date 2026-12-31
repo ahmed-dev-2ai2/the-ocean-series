@@ -66,7 +66,8 @@
 
     @stack('styles')
     {{-- ✅ حل FOUC: إخفاء x-cloak قبل تحميل Alpine.js --}}
-    <style>[x-cloak]{display:none!important;}</style></head>
+    <style>[x-cloak]{display:none!important;}</style>
+</head>
 
 <body class="font-cairo bg-white text-gray-900 antialiased">
 
@@ -116,7 +117,7 @@
 
     {{-- ✅ زر موقع المطور (Portfolio) - داخل body، قبل السكريبتات --}}
     @include('components.portfolio-link')
-        {{-- ✅ زر العودة للمنصة (يظهر فقط في صفحات البورتفوليو) --}}
+    {{-- ✅ زر العودة للمنصة (يظهر فقط في صفحات البورتفوليو) --}}
     @if(request()->routeIs('ahmed.*'))
         @include('components.back-to-platform')
     @endif

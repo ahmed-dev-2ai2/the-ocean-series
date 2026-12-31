@@ -6,6 +6,7 @@ use App\Http\Controllers\AhmedPortfolioController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\LibraryController;
 
 use App\Http\Controllers\Admin\DocumentController as AdminDocumentController;
 use App\Http\Controllers\DocumentController     as PublicDocumentController;
@@ -37,17 +38,17 @@ Route::middleware(['auth', 'is_admin'])->prefix('videos')->name('videos.')->grou
 // 🎥 الفيديوهات: عرض عام
 Route::resource('videos', VideoController::class)->only(['index', 'show']);
 
-// 📥 تحميل الفيديو (يتطلب تسجيل الدخول — والتحقق من الصلاحية داخل الكنترولر)
+// 📥 تحميل الفيديو
 Route::middleware('auth')->get('/videos/{video}/download', [VideoController::class, 'download'])->name('videos.download');
 
-// 📄 المستندات (عام - للطلاب والزوار)
+// 📄 المستندات
 Route::prefix('documents')->name('documents.')->group(function () {
     Route::get('/', [PublicDocumentController::class, 'index'])->name('index');
     Route::get('/{document}', [PublicDocumentController::class, 'show'])->name('show');
     Route::get('/{document}/download', [PublicDocumentController::class, 'download'])->name('download');
 });
 
-// 🛒 الطلبات والدفع (تتطلب تسجيل الدخول)
+// 🛒 الطلبات والدفع
 Route::middleware('auth')->prefix('orders')->name('orders.')->group(function () {
     Route::get('/', [OrderController::class, 'index'])->name('index');
     Route::post('/initiate/{product}', [OrderController::class, 'initiate'])->name('initiate');
@@ -55,6 +56,9 @@ Route::middleware('auth')->prefix('orders')->name('orders.')->group(function () 
     Route::post('/{order}/test-pay', [OrderController::class, 'testPay'])->name('test-pay');
     Route::get('/{order}/success', [OrderController::class, 'success'])->name('success');
 });
+
+// 📚 مكتبتي الموحدة
+Route::middleware('auth')->get('/library', [LibraryController::class, 'index'])->name('library.index');
 
 // 🎨 البورتفوليو
 Route::prefix('ahmed')->name('ahmed.')->group(function () {
@@ -79,7 +83,6 @@ Route::middleware(['auth', 'is_admin'])->prefix('admin')->name('admin.')->group(
     Route::patch('/users/{user}/toggle-admin', [AdminController::class, 'toggleAdmin'])->name('users.toggle-admin');
     Route::delete('/users/{user}', [AdminController::class, 'destroyUser'])->name('users.destroy');
 
-    // 📄 إدارة المستندات
     Route::prefix('documents')->name('documents.')->group(function () {
         Route::get('/', [AdminDocumentController::class, 'index'])->name('index');
         Route::get('/create', [AdminDocumentController::class, 'create'])->name('create');
@@ -91,7 +94,6 @@ Route::middleware(['auth', 'is_admin'])->prefix('admin')->name('admin.')->group(
         Route::get('/{document}/download', [AdminDocumentController::class, 'download'])->name('download');
     });
 
-    // 💰 إدارة الطلبات والمبيعات (المرحلة C)
     Route::prefix('orders')->name('orders.')->group(function () {
         Route::get('/', [AdminOrderController::class, 'index'])->name('index');
         Route::get('/{order}', [AdminOrderController::class, 'show'])->name('show');
