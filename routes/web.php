@@ -1,4 +1,4 @@
-\<?php
+<?php
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\VideoController;
@@ -33,7 +33,12 @@ Route::middleware(['auth', 'is_admin'])->prefix('videos')->name('videos.')->grou
     Route::patch('/{video}/toggle-status', [VideoController::class, 'toggleStatus'])->name('toggle-status');
     Route::delete('/{video}', [VideoController::class, 'destroy'])->name('destroy');
 });
+
+// 🎥 الفيديوهات: عرض عام
 Route::resource('videos', VideoController::class)->only(['index', 'show']);
+
+// 📥 تحميل الفيديو (يتطلب تسجيل الدخول — والتحقق من الصلاحية داخل الكنترولر)
+Route::middleware('auth')->get('/videos/{video}/download', [VideoController::class, 'download'])->name('videos.download');
 
 // 📄 المستندات (عام - للطلاب والزوار)
 Route::prefix('documents')->name('documents.')->group(function () {
