@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\LibraryController;
+use App\Http\Controllers\PaymobWebhookController;
 
 use App\Http\Controllers\Admin\DocumentController as AdminDocumentController;
 use App\Http\Controllers\DocumentController     as PublicDocumentController;
@@ -54,6 +55,7 @@ Route::middleware('auth')->prefix('orders')->name('orders.')->group(function () 
     Route::post('/initiate/{product}', [OrderController::class, 'initiate'])->name('initiate');
     Route::get('/{order}/checkout', [OrderController::class, 'checkout'])->name('checkout');
     Route::post('/{order}/test-pay', [OrderController::class, 'testPay'])->name('test-pay');
+    Route::post('/{order}/paymob', [OrderController::class, 'payWithPaymob'])->name('paymob');
     Route::get('/{order}/success', [OrderController::class, 'success'])->name('success');
 });
 
@@ -101,3 +103,7 @@ Route::middleware(['auth', 'is_admin'])->prefix('admin')->name('admin.')->group(
         Route::delete('/{order}', [AdminOrderController::class, 'destroy'])->name('destroy');
     });
 });
+
+// 💳 Paymob Webhook & Callback
+Route::post('/webhooks/paymob', [PaymobWebhookController::class, 'handle'])->name('webhooks.paymob');
+Route::get('/payment/callback', [PaymobWebhookController::class, 'callback'])->name('payment.callback');

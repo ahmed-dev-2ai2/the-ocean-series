@@ -22,6 +22,12 @@
             </h1>
         </div>
 
+        @if(session('error'))
+            <div class="mb-5 p-4 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-sm">
+                <i class="fas fa-exclamation-circle ml-1"></i> {{ session('error') }}
+            </div>
+        @endif
+
         <div class="bg-[#101820] border border-[#f6c951]/25 rounded-2xl p-6 md:p-8 shadow-2xl">
 
             {{-- رقم الطلب --}}
@@ -62,6 +68,30 @@
                     {{ number_format($order->total, 2) }} <span class="text-lg">ج.م</span>
                 </div>
             </div>
+
+            {{-- زر الدفع عبر Paymob (يظهر فقط عند ضبط PAYMOB_API_KEY وباقي المفاتيح) --}}
+            @if(!empty($paymobEnabled))
+                <div class="mb-5">
+                    <form action="{{ route('orders.paymob', $order) }}" method="POST" class="space-y-3">
+                        @csrf
+                        <button type="submit" name="method" value="card"
+                                class="w-full py-4 rounded-full bg-gradient-to-l from-[#0ea5e9] via-[#0284c7] to-[#0369a1] hover:from-[#38bdf8] hover:to-[#0284c7] text-white font-black text-lg shadow-[0_0_25px_rgba(14,165,233,0.4)] transition-all hover:-translate-y-0.5">
+                            <i class="fas fa-credit-card ml-1"></i> ادفع بـ Paymob (بطاقة بنكية) — {{ number_format($order->total, 2) }} ج.م
+                        </button>
+                        @if(config('services.paymob.wallet_integration_id'))
+                            <button type="submit" name="method" value="wallet"
+                                    class="w-full py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-base transition-all hover:-translate-y-0.5">
+                                <i class="fas fa-wallet ml-1"></i> الدفع بالمحفظة الإلكترونية (Paymob)
+                            </button>
+                        @endif
+                    </form>
+                </div>
+                <div class="relative flex py-2 items-center mb-4">
+                    <div class="flex-grow border-t border-gray-700"></div>
+                    <span class="flex-shrink mx-4 text-gray-500 text-xs">أو للاختبار فقط</span>
+                    <div class="flex-grow border-t border-gray-700"></div>
+                </div>
+            @endif
 
             {{-- تنبيه الدفع التجريبي --}}
             <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/40 text-amber-300 text-xs mb-5 leading-relaxed">

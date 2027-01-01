@@ -8,7 +8,10 @@ use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\UserEntitlement;
+use App\Services\PaymobService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 class OrderController extends Controller
 {
@@ -70,7 +73,7 @@ class OrderController extends Controller
     /**
      * 💳 صفحة الدفع (Checkout)
      */
-    public function checkout(Order $order)
+    public function checkout(Order $order, PaymobService $paymob)
     {
         $this->authorizeOrder($order);
 
@@ -79,8 +82,65 @@ class OrderController extends Controller
         }
 
         $order->load('items.product');
+        $paymobEnabled = $paymob->isConfigured();
 
-        return view('orders.checkout', compact('order'));
+        return view('orders.checkout', compact('order', 'paymobEnabled'));
+    }
+
+    /**
+     * 💳 بدء الدفع عبر بوابة Paymob
+     */
+    public function payWithPaymob(Request $request, Order $order, PaymobService $paymob)
+    {
+        $this->authorizeOrder($order);
+
+        if ($order->status === 'paid') {
+            return redirect()->route('orders.success', $order);
+        }
+
+        if (! $paymob->isConfigured()) {
+            return redirect()->route('orders.checkout', $order)
+                ->with('error', 'بوابة الدفع Paymob غير مفعّلة حالياً.');
+        }
+
+        $method = $request->input('method', 'card') === 'wallet' ? 'wallet' : 'card';
+        $merchantOrderId = $order->order_number . '-' . strtoupper(uniqid());
+
+        try {
+            $user = auth()->user();
+
+            // 1) Authenticate
+            $authToken = $paymob->authenticate();
+
+            // 2) Register order on Paymob
+            $paymobOrder = $paymob->registerOrder($authToken, $order, $merchantOrderId);
+            $paymobOrderId = (int) $paymobOrder['id'];
+
+            // 3) Request payment key
+            $paymentToken = $paymob->requestPaymentKey($authToken, $paymobOrderId, $order, $user, $method);
+
+            // 4) Record pending payment
+            Payment::create([
+                'order_id'       => $order->id,
+                'user_id'        => $user->id,
+                'gateway'        => 'paymob',
+                'method'         => $method,
+                'transaction_id' => (string) $paymobOrderId,
+                'reference'      => $merchantOrderId,
+                'amount'         => $order->total,
+                'currency'       => $order->currency ?? 'EGP',
+                'status'         => 'pending',
+                'metadata'       => [
+                    'paymob_order_id' => $paymobOrderId,
+                    'hmac_verified'   => false,
+                ],
+            ]);
+
+            return redirect()->away($paymob->getIframeUrl($paymentToken));
+        } catch (Throwable $e) {
+            return redirect()->route('orders.checkout', $order)
+                ->with('error', 'حدث خطأ أثناء الاتصال ببوابة الدفع Paymob: ' . $e->getMessage());
+        }
     }
 
     /**
