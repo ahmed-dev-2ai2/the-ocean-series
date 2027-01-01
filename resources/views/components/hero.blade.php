@@ -81,11 +81,30 @@
                 </div>
             </div>
 
+            {{-- سلايد شو الصور التلقائي (Swiper) --}}
             <div class="flex justify-center fade-up">
                 <div class="relative w-full max-w-md">
                     <div class="absolute inset-0 bg-gradient-to-tr from-[#f6c951] to-yellow-400 rounded-3xl blur-2xl opacity-30 animate-pulse"></div>
-                    <img src="{{ asset('assets/images/teacher/teacher4.png') }}" alt="المعلم مستر عبدالسلام" class="relative rounded-3xl shadow-2xl w-full object-cover aspect-[4/3] border-2 border-[#f6c951]/20" loading="lazy">
-                    <div class="absolute -bottom-4 -right-4 bg-[#101820] border border-[#f6c951]/20 rounded-xl shadow-xl p-4 flex items-center gap-3 animate-bounce-slow">
+
+                    <div class="swiper heroSlider relative rounded-3xl shadow-2xl overflow-hidden border-2 border-[#f6c951]/20">
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide">
+                                <img src="{{ asset('assets/images/teacher/teacher4.png') }}" alt="المعلم مستر عبدالسلام - 4" class="w-full object-cover aspect-[4/3]" loading="eager">
+                            </div>
+                            <div class="swiper-slide">
+                                <img src="{{ asset('assets/images/teacher/teacher1.png') }}" alt="المعلم مستر عبدالسلام - 1" class="w-full object-cover aspect-[4/3]" loading="lazy">
+                            </div>
+                            <div class="swiper-slide">
+                                <img src="{{ asset('assets/images/teacher/teacher2.png') }}" alt="المعلم مستر عبدالسلام - 2" class="w-full object-cover aspect-[4/3]" loading="lazy">
+                            </div>
+                            <div class="swiper-slide">
+                                <img src="{{ asset('assets/images/teacher/teacher3.png') }}" alt="المعلم مستر عبدالسلام - 3" class="w-full object-cover aspect-[4/3]" loading="lazy">
+                            </div>
+                        </div>
+                        <div class="swiper-pagination hero-swiper-pagination"></div>
+                    </div>
+
+                    <div class="absolute -bottom-4 -right-4 z-20 bg-[#101820] border border-[#f6c951]/20 rounded-xl shadow-xl p-4 flex items-center gap-3 animate-bounce-slow">
                         <span class="text-3xl">⭐</span>
                         <div>
                             <p class="font-bold text-[#f6c951]">خبرة 8 سنوات</p>
@@ -128,5 +147,15 @@
     }
     .animate-float {
         animation: float-anim 10s ease-in-out infinite;
+    }
+    .heroSlider .swiper-pagination-bullet {
+        background: rgba(246, 201, 81, 0.45);
+        opacity: 1;
+    }
+    .heroSlider .swiper-pagination-bullet-active {
+        background: #f6c951;
+        width: 20px;
+        border-radius: 9999px;
+        transition: width 0.3s ease;
     }
 </style>

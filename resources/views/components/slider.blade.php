@@ -1,33 +1,38 @@
 {{-- resources/views/components/slider.blade.php --}}
-{{-- سلايدر احترافي مع حركة تلقائية وأزرار تحكم --}}
+{{-- سلايدر احترافي بحركة تلقائية ناعمة وانسيابية --}}
 
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // =============================================
-        // 1. عناصر السلايدر
-        // =============================================
-        const slides = document.querySelectorAll('.slide-item');
-        const dots = document.querySelectorAll('.dot');
-        const prevBtn = document.getElementById('prev-slide');
-        const nextBtn = document.getElementById('next-slide');
-        let currentSlide = 0;
-        let slideInterval;
+        const sliderSection = document.getElementById('slider');
+        if (!sliderSection) return;
+
+        const slides = sliderSection.querySelectorAll('.slide-item');
+        const dots = sliderSection.querySelectorAll('.dot');
+        const prevBtn = sliderSection.querySelector('#prev-slide');
+        const nextBtn = sliderSection.querySelector('#next-slide');
+        const counterEl = sliderSection.querySelector('#current-slide-num');
+        const sliderContainer = sliderSection.querySelector('.slider-container');
+
         const totalSlides = slides.length;
+        if (totalSlides === 0) return;
 
-        // =============================================
-        // 2. دالة عرض الشريحة
-        // =============================================
+        let currentSlide = 0;
+        let slideInterval = null;
+        const AUTOPLAY_DELAY = 3500; // سرعة متوازنة: 3.5 ثانية بين كل صورة
+
         function goToSlide(index) {
-            slides.forEach(slide => {
-                slide.classList.remove('opacity-100', 'scale-100');
-                slide.classList.add('opacity-0', 'scale-95');
-                slide.style.zIndex = '0';
+            slides.forEach((slide, i) => {
+                if (i === index) {
+                    slide.classList.remove('opacity-0', 'pointer-events-none');
+                    slide.classList.add('opacity-100');
+                    slide.style.zIndex = '2';
+                } else {
+                    slide.classList.remove('opacity-100');
+                    slide.classList.add('opacity-0', 'pointer-events-none');
+                    slide.style.zIndex = '1';
+                }
             });
-
-            slides[index].classList.remove('opacity-0', 'scale-95');
-            slides[index].classList.add('opacity-100', 'scale-100');
-            slides[index].style.zIndex = '1';
 
             dots.forEach((dot, i) => {
                 if (i === index) {
@@ -40,28 +45,22 @@
             });
 
             currentSlide = index;
-            document.getElementById('current-slide-num').textContent = index + 1;
+            if (counterEl) {
+                counterEl.textContent = index + 1;
+            }
         }
 
-        // =============================================
-        // 3. دوال التحرك
-        // =============================================
         function nextSlide() {
-            let next = (currentSlide + 1) % totalSlides;
-            goToSlide(next);
+            goToSlide((currentSlide + 1) % totalSlides);
         }
 
         function prevSlide() {
-            let prev = (currentSlide - 1 + totalSlides) % totalSlides;
-            goToSlide(prev);
+            goToSlide((currentSlide - 1 + totalSlides) % totalSlides);
         }
 
-        // =============================================
-        // 4. بدء التشغيل التلقائي
-        // =============================================
         function startAutoPlay() {
-            if (slideInterval) clearInterval(slideInterval);
-            slideInterval = setInterval(nextSlide, 5000);
+            stopAutoPlay();
+            slideInterval = setInterval(nextSlide, AUTOPLAY_DELAY);
         }
 
         function stopAutoPlay() {
@@ -71,13 +70,9 @@
             }
         }
 
-        // =============================================
-        // 5. أحداث الأزرار
-        // =============================================
         if (nextBtn) {
             nextBtn.addEventListener('click', function(e) {
                 e.preventDefault();
-                stopAutoPlay();
                 nextSlide();
                 startAutoPlay();
             });
@@ -86,54 +81,52 @@
         if (prevBtn) {
             prevBtn.addEventListener('click', function(e) {
                 e.preventDefault();
-                stopAutoPlay();
                 prevSlide();
                 startAutoPlay();
             });
         }
 
-        // =============================================
-        // 6. أحداث النقاط
-        // =============================================
         dots.forEach((dot, index) => {
             dot.addEventListener('click', function() {
-                stopAutoPlay();
                 goToSlide(index);
                 startAutoPlay();
             });
         });
 
-        // =============================================
-        // 7. إيقاف التشغيل عند التمرير
-        // =============================================
-        const sliderContainer = document.querySelector('.slider-container');
+        // إيقاف مؤقت عند الوقوف بالماوس واستئناف عند الخروج
         if (sliderContainer) {
             sliderContainer.addEventListener('mouseenter', stopAutoPlay);
             sliderContainer.addEventListener('mouseleave', startAutoPlay);
+
+            // دعم السحب باللمس على الجوال
+            let touchStartX = 0;
+            sliderContainer.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+            sliderContainer.addEventListener('touchend', (e) => {
+                const diff = touchStartX - e.changedTouches[0].screenX;
+                if (Math.abs(diff) > 50) {
+                    if (diff > 0) nextSlide();
+                    else prevSlide();
+                    startAutoPlay();
+                }
+            }, { passive: true });
         }
 
-        // =============================================
-        // 8. دعم لوحة المفاتيح
-        // =============================================
+        // دعم لوحة المفاتيح
         document.addEventListener('keydown', function(e) {
             if (e.key === 'ArrowRight') {
-                stopAutoPlay();
                 nextSlide();
                 startAutoPlay();
             } else if (e.key === 'ArrowLeft') {
-                stopAutoPlay();
                 prevSlide();
                 startAutoPlay();
             }
         });
 
-        // =============================================
-        // 9. بدء التشغيل
-        // =============================================
+        // بدء التشغيل التلقائي فوراً
         goToSlide(0);
         startAutoPlay();
-
-        console.log('✅ السلايدر تم تحميله بنجاح');
     });
 </script>
 @endpush
@@ -145,7 +138,7 @@
 <section id="slider" class="section-padding bg-[#062f47]">
     <div class="container-custom">
 
-        {{-- عنوان القسم (معدل لتمييزه عن معرض الصور الثابت) --}}
+        {{-- عنوان القسم --}}
         <div class="text-center mb-10 fade-up">
             <span class="badge badge-primary mb-4">📸 صور الحصص</span>
             <h2 class="text-3xl sm:text-4xl font-bold text-white">
@@ -172,16 +165,16 @@
                 @endphp
 
                 @foreach($sliderImages as $index => $image)
-                    <div class="slide-item absolute inset-0 transition-all duration-700 ease-in-out opacity-0 scale-95"
-                         style="z-index: 0;">
-                        <img 
-                            src="{{ asset('assets/images/slider/' . $image) }}" 
-                            alt="صورة السلايدر {{ $index + 1 }}" 
+                    <div class="slide-item absolute inset-0 transition-opacity duration-1000 ease-in-out {{ $index === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none' }}"
+                         style="z-index: {{ $index === 0 ? '2' : '1' }};">
+                        <img
+                            src="{{ asset('assets/images/slider/' . $image) }}"
+                            alt="صورة السلايدر {{ $index + 1 }}"
                             class="w-full h-full object-cover"
-                            loading="lazy"
+                            loading="eager"
                         >
-                        <div class="absolute inset-0 bg-gradient-to-t from-[#062f47]/60 to-transparent"></div>
-                        
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#062f47]/65 to-transparent"></div>
+
                         <div class="absolute bottom-8 left-8 right-8 text-white">
                             <h3 class="text-2xl sm:text-3xl font-bold">
                                 @if($index === 0) 🌊 رحلة التعلم تبدأ هنا
@@ -198,7 +191,7 @@
             </div>
 
             {{-- ===== أزرار التحكم ===== --}}
-            <button 
+            <button
                 id="prev-slide"
                 class="absolute left-3 top-1/2 transform -translate-y-1/2 z-10 w-10 h-10 sm:w-12 sm:h-12 bg-[#101820]/70 hover:bg-[#f6c951] text-white hover:text-[#062f47] rounded-full flex items-center justify-center transition-all duration-300 backdrop-blur-sm border border-[#f6c951]/30 hover:border-[#f6c951]"
                 aria-label="السابق"
@@ -208,7 +201,7 @@
                 </svg>
             </button>
 
-            <button 
+            <button
                 id="next-slide"
                 class="absolute right-3 top-1/2 transform -translate-y-1/2 z-10 w-10 h-10 sm:w-12 sm:h-12 bg-[#101820]/70 hover:bg-[#f6c951] text-white hover:text-[#062f47] rounded-full flex items-center justify-center transition-all duration-300 backdrop-blur-sm border border-[#f6c951]/30 hover:border-[#f6c951]"
                 aria-label="التالي"
@@ -221,8 +214,8 @@
             {{-- ===== النقاط السفلية ===== --}}
             <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-10 flex gap-2">
                 @foreach($sliderImages as $index => $image)
-                    <button 
-                        class="dot w-3 h-3 rounded-full transition-all duration-300 bg-[#f6c951]/40 hover:bg-[#f6c951] focus:outline-none focus:ring-2 focus:ring-[#f6c951]"
+                    <button
+                        class="dot h-3 rounded-full transition-all duration-500 {{ $index === 0 ? 'w-8 bg-[#f6c951]' : 'w-3 bg-[#f6c951]/40 hover:bg-[#f6c951]' }} focus:outline-none focus:ring-2 focus:ring-[#f6c951]"
                         aria-label="الذهاب إلى الصورة {{ $index + 1 }}"
                         data-index="{{ $index }}"
                     ></button>
